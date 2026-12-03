@@ -18,9 +18,11 @@ int	main(int argc, char *argv[], char *envp[])
 	t_pipex			*pipex;
 	struct s_pipex	*content;
 
-	if (argc < 4)
+	if (argc != 5)
 		return (EXIT_FAILURE);
-	pipex = new_pipex(argc - 1 - 1, argv + 1, envp);
+	pipex = new_pipex(argc - 3, argv + 2, envp);
+	if (pipex == NULL)
+		return (EXIT_FAILURE);
 	content = pipex->content;
 	content->infile = argv[1];
 	content = ft_lstlast(pipex)->content;

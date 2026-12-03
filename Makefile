@@ -49,6 +49,7 @@ PIPEX = pipex
 COMMON_SRCS = \
 	replace_binary.c \
 	init_pipex.c \
+	child.c \
 	pipex.c \
 
 MANDATORY_SRCS = \

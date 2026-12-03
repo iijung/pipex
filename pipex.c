@@ -13,7 +13,7 @@
 #include "pipex.h"
 #include <sys/wait.h>
 
-extern void	replace_binary(char **envp, char **cmd);
+extern void	exec_child(struct s_pipex *content);
 
 static void	ft_assert(int condition, char *file, int line)
 {
@@ -27,32 +27,6 @@ static void	ft_assert(int condition, char *file, int line)
 	errno = save_errno;
 	perror(":");
 	exit(EXIT_FAILURE);
-}
-
-static void	_redirection(struct s_pipex *content)
-{
-	if (content->in_fd == -1 && content->infile)
-		content->in_fd = open(content->infile, O_RDONLY);
-	if (content->in_fd != -1)
-	{
-		if (dup2(content->in_fd, STDIN_FILENO) == -1)
-			ft_assert(1, __FILE__, __LINE__);
-		close(content->in_fd);
-		content->in_fd = -1;
-	}
-	if (content->outfile)
-	{
-		if (content->out_fd != -1)
-			close(content->out_fd);
-		content->out_fd = open(content->outfile, content->outflag, 0644);
-	}
-	if (content->out_fd != -1)
-	{
-		if (dup2(content->out_fd, STDOUT_FILENO) == -1)
-			ft_assert(1, __FILE__, __LINE__);
-		close(content->out_fd);
-		content->out_fd = -1;
-	}
 }
 
 static void	_exec(void *param)
@@ -69,10 +43,7 @@ static void	_exec(void *param)
 		close(pipes[0]);
 		ft_assert(dup2(pipes[1], STDOUT_FILENO) == -1, __FILE__, __LINE__);
 		close(pipes[1]);
-		_redirection(content);
-		if (access(content->argv[0], F_OK | X_OK) == -1)
-			replace_binary(content->envp, content->argv);
-		execve(content->argv[0], content->argv, content->envp);
+		exec_child(content);
 	}
 	else
 	{
@@ -84,11 +55,18 @@ static void	_exec(void *param)
 
 static void	_wait(void *param)
 {
+	int						status;
 	struct s_pipex *const	content = param;
 
 	if (content == NULL)
 		return ;
-	waitpid(content->pid, &content->exit_status, 0);
+	content->exit_status = EXIT_FAILURE;
+	if (waitpid(content->pid, &status, 0) == -1)
+		return ;
+	if (WIFEXITED(status))
+		content->exit_status = WEXITSTATUS(status);
+	else if (WIFSIGNALED(status))
+		content->exit_status = 128 + WTERMSIG(status);
 }
 
 int	run_pipex(t_pipex *pipex)

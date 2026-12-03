@@ -26,27 +26,40 @@ static char	**getpath(char **envp)
 	return (NULL);
 }
 
+static int	_try(char *dir, char **cmd)
+{
+	int		found;
+	char	*tmp[2];
+
+	tmp[0] = ft_strjoin(dir, "/");
+	tmp[1] = ft_strjoin(tmp[0], *cmd);
+	found = (tmp[1] && access(tmp[1], F_OK | X_OK) == 0);
+	if (found)
+	{
+		free(*cmd);
+		*cmd = tmp[1];
+	}
+	else
+		free(tmp[1]);
+	free(tmp[0]);
+	return (found);
+}
+
 void	replace_binary(char **envp, char **cmd)
 {
 	int		i;
-	char	*tmp[2];
+	int		found;
 	char	**path;
 
 	if (envp == NULL || cmd == NULL)
 		return ;
 	path = getpath(envp);
 	i = 0;
+	found = 0;
 	while (path && path[i])
 	{
-		tmp[0] = ft_strjoin(path[i], "/");
-		tmp[1] = ft_strjoin(tmp[0], *cmd);
-		if (access(tmp[1], F_OK | X_OK) == 0)
-		{
-			free(*cmd);
-			*cmd = ft_strdup(tmp[1]);
-		}
-		free(tmp[0]);
-		free(tmp[1]);
+		if (found == 0)
+			found = _try(path[i], cmd);
 		free(path[i]);
 		++i;
 	}

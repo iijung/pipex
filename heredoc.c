@@ -10,8 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "libft.h"
-//#include <stdio.h>
+#include "libexternal.h"
 
 int	heredoc(char *word)
 {
@@ -22,7 +21,7 @@ int	heredoc(char *word)
 	if (word == NULL || pipe(pipes) == -1)
 		return (-1);
 	word_len = ft_strlen(word);
-	line = get_next_line(STDIN_FILNO);
+	line = get_next_line(STDIN_FILENO);
 	while (line)
 	{
 		if (ft_strncmp(line, word, word_len) == 0
